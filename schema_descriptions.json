@@ -1,0 +1,432 @@
+{
+  "database": "store.db",
+  "dialect": "SQLite",
+  "currency": "INR",
+  "notes": [
+    "Dates are stored as TEXT in YYYY-MM-DD format.",
+    "Use STRFTIME('%Y', order_date) for the year and STRFTIME('%m', order_date) for the month.",
+    "SQLite has no TOP keyword - use LIMIT instead.",
+    "Concatenate strings with || .",
+    "Order totals equal the sum of their order_items.line_total values."
+  ],
+  "tables": [
+    {
+      "name": "categories",
+      "description": "Product categories such as Mobiles, Books or Furniture. Each category groups many products.",
+      "columns": [
+        {
+          "name": "category_id",
+          "type": "INTEGER",
+          "description": "Unique id of the category. Primary key."
+        },
+        {
+          "name": "category_name",
+          "type": "TEXT",
+          "description": "Name of the category.",
+          "sample_values": [
+            "Mobiles & Tablets",
+            "Laptops & Computers",
+            "Electronics",
+            "Home Appliances",
+            "Men's Fashion",
+            "Women's Fashion"
+          ]
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "description": "Short description of what the category contains."
+        }
+      ],
+      "row_count": 20
+    },
+    {
+      "name": "products",
+      "description": "Every product sold on the store, with its price, brand and available stock. Belongs to one category.",
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "description": "Unique id of the product. Primary key."
+        },
+        {
+          "name": "product_name",
+          "type": "TEXT",
+          "description": "Full product name including brand and model."
+        },
+        {
+          "name": "category_id",
+          "type": "INTEGER",
+          "description": "Category this product belongs to. Joins to categories.category_id."
+        },
+        {
+          "name": "brand",
+          "type": "TEXT",
+          "description": "Brand or manufacturer name."
+        },
+        {
+          "name": "price",
+          "type": "REAL",
+          "description": "Selling price of one unit in Indian Rupees (INR)."
+        },
+        {
+          "name": "cost_price",
+          "type": "REAL",
+          "description": "What the store paid to buy this product, in INR."
+        },
+        {
+          "name": "stock_quantity",
+          "type": "INTEGER",
+          "description": "How many units are currently in stock."
+        },
+        {
+          "name": "is_active",
+          "type": "INTEGER",
+          "description": "1 if the product is still sold, 0 if discontinued."
+        }
+      ],
+      "row_count": 500
+    },
+    {
+      "name": "customers",
+      "description": "People who buy from the store. Includes their city, state, signup date and loyalty tier. Use this table for questions about customer location, city or membership level.",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "description": "Unique id of the customer. Primary key."
+        },
+        {
+          "name": "first_name",
+          "type": "TEXT",
+          "description": "Customer's first name."
+        },
+        {
+          "name": "last_name",
+          "type": "TEXT",
+          "description": "Customer's last name."
+        },
+        {
+          "name": "email",
+          "type": "TEXT",
+          "description": "Customer's email address."
+        },
+        {
+          "name": "phone",
+          "type": "TEXT",
+          "description": "Customer's mobile number."
+        },
+        {
+          "name": "city",
+          "type": "TEXT",
+          "description": "City where the customer lives.",
+          "sample_values": [
+            "Mumbai",
+            "Delhi",
+            "Bangalore",
+            "Chennai",
+            "Kolkata",
+            "Pune"
+          ]
+        },
+        {
+          "name": "state",
+          "type": "TEXT",
+          "description": "Indian state the customer lives in.",
+          "sample_values": [
+            "Maharashtra",
+            "Delhi",
+            "Karnataka",
+            "Tamil Nadu"
+          ]
+        },
+        {
+          "name": "signup_date",
+          "type": "TEXT",
+          "description": "Date the customer registered. Format YYYY-MM-DD."
+        },
+        {
+          "name": "loyalty_tier",
+          "type": "TEXT",
+          "description": "Membership level of the customer.",
+          "sample_values": [
+            "Bronze",
+            "Silver",
+            "Gold",
+            "Platinum"
+          ]
+        }
+      ],
+      "row_count": 5000
+    },
+    {
+      "name": "employees",
+      "description": "Store staff who process orders. Includes job title, department and salary. Use this for questions about staff or salaries.",
+      "columns": [
+        {
+          "name": "employee_id",
+          "type": "INTEGER",
+          "description": "Unique id of the employee. Primary key."
+        },
+        {
+          "name": "first_name",
+          "type": "TEXT",
+          "description": "Employee's first name."
+        },
+        {
+          "name": "last_name",
+          "type": "TEXT",
+          "description": "Employee's last name."
+        },
+        {
+          "name": "job_title",
+          "type": "TEXT",
+          "description": "Designation of the employee."
+        },
+        {
+          "name": "department",
+          "type": "TEXT",
+          "description": "Department the employee works in.",
+          "sample_values": [
+            "Sales",
+            "Warehouse",
+            "Customer Support",
+            "Finance",
+            "IT",
+            "Marketing"
+          ]
+        },
+        {
+          "name": "salary",
+          "type": "REAL",
+          "description": "Monthly salary in Indian Rupees."
+        },
+        {
+          "name": "hire_date",
+          "type": "TEXT",
+          "description": "Date of joining. Format YYYY-MM-DD."
+        },
+        {
+          "name": "city",
+          "type": "TEXT",
+          "description": "City where the employee is posted."
+        }
+      ],
+      "row_count": 100
+    },
+    {
+      "name": "orders",
+      "description": "One row per customer order. Holds the order date, its current status and the total amount. Use this table for questions about sales, revenue, order counts and order status.",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "description": "Unique id of the order. Primary key."
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "description": "Customer who placed the order. Joins to customers.customer_id."
+        },
+        {
+          "name": "employee_id",
+          "type": "INTEGER",
+          "description": "Employee who handled the order. Joins to employees.employee_id."
+        },
+        {
+          "name": "order_date",
+          "type": "TEXT",
+          "description": "Date the order was placed. Format YYYY-MM-DD. Use STRFTIME for year or month grouping."
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "description": "Current state of the order.",
+          "sample_values": [
+            "Delivered",
+            "Shipped",
+            "Pending",
+            "Cancelled",
+            "Returned"
+          ]
+        },
+        {
+          "name": "total_amount",
+          "type": "REAL",
+          "description": "Total value of the order in INR. Equals the sum of its order_items.line_total."
+        }
+      ],
+      "row_count": 50000
+    },
+    {
+      "name": "order_items",
+      "description": "The individual products inside each order, with quantity, unit price and discount. This is the line-item detail table. Use it to find which products were sold and in what quantity.",
+      "columns": [
+        {
+          "name": "item_id",
+          "type": "INTEGER",
+          "description": "Unique id of the line item. Primary key."
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "description": "Order this line belongs to. Joins to orders.order_id."
+        },
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "description": "Product that was bought. Joins to products.product_id."
+        },
+        {
+          "name": "quantity",
+          "type": "INTEGER",
+          "description": "How many units of the product were bought."
+        },
+        {
+          "name": "unit_price",
+          "type": "REAL",
+          "description": "Price of one unit at the time of purchase, in INR."
+        },
+        {
+          "name": "discount_pct",
+          "type": "REAL",
+          "description": "Discount percentage applied to this line."
+        },
+        {
+          "name": "line_total",
+          "type": "REAL",
+          "description": "Final amount for this line after discount, in INR."
+        }
+      ],
+      "row_count": 140655
+    },
+    {
+      "name": "payments",
+      "description": "Payment record for each order. Tells you how the customer paid (UPI, card, cash on delivery) and whether it succeeded.",
+      "columns": [
+        {
+          "name": "payment_id",
+          "type": "INTEGER",
+          "description": "Unique id of the payment. Primary key."
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER",
+          "description": "Order this payment belongs to. Joins to orders.order_id."
+        },
+        {
+          "name": "method",
+          "type": "TEXT",
+          "description": "How the customer paid.",
+          "sample_values": [
+            "UPI",
+            "Credit Card",
+            "Debit Card",
+            "Net Banking",
+            "Cash on Delivery",
+            "Wallet"
+          ]
+        },
+        {
+          "name": "amount",
+          "type": "REAL",
+          "description": "Amount paid in INR."
+        },
+        {
+          "name": "payment_date",
+          "type": "TEXT",
+          "description": "Date the payment was made. Format YYYY-MM-DD."
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "description": "Whether the payment succeeded.",
+          "sample_values": [
+            "Success",
+            "Failed"
+          ]
+        }
+      ],
+      "row_count": 47504
+    },
+    {
+      "name": "reviews",
+      "description": "Customer ratings and comments for products. Rating is 1 to 5 where 5 is best. Use this for questions about ratings, feedback or product quality.",
+      "columns": [
+        {
+          "name": "review_id",
+          "type": "INTEGER",
+          "description": "Unique id of the review. Primary key."
+        },
+        {
+          "name": "product_id",
+          "type": "INTEGER",
+          "description": "Product being reviewed. Joins to products.product_id."
+        },
+        {
+          "name": "customer_id",
+          "type": "INTEGER",
+          "description": "Customer who wrote the review. Joins to customers.customer_id."
+        },
+        {
+          "name": "rating",
+          "type": "INTEGER",
+          "description": "Star rating from 1 (worst) to 5 (best)."
+        },
+        {
+          "name": "comment",
+          "type": "TEXT",
+          "description": "Text of the review."
+        },
+        {
+          "name": "review_date",
+          "type": "TEXT",
+          "description": "Date the review was posted. Format YYYY-MM-DD."
+        }
+      ],
+      "row_count": 20000
+    }
+  ],
+  "join_paths": [
+    {
+      "from": "products",
+      "to": "categories",
+      "on": "products.category_id = categories.category_id"
+    },
+    {
+      "from": "orders",
+      "to": "customers",
+      "on": "orders.customer_id = customers.customer_id"
+    },
+    {
+      "from": "orders",
+      "to": "employees",
+      "on": "orders.employee_id = employees.employee_id"
+    },
+    {
+      "from": "order_items",
+      "to": "orders",
+      "on": "order_items.order_id = orders.order_id"
+    },
+    {
+      "from": "order_items",
+      "to": "products",
+      "on": "order_items.product_id = products.product_id"
+    },
+    {
+      "from": "payments",
+      "to": "orders",
+      "on": "payments.order_id = orders.order_id"
+    },
+    {
+      "from": "reviews",
+      "to": "products",
+      "on": "reviews.product_id = products.product_id"
+    },
+    {
+      "from": "reviews",
+      "to": "customers",
+      "on": "reviews.customer_id = customers.customer_id"
+    }
+  ]
+}

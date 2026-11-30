@@ -1,2 +1,8 @@
-# Text-to-SQL-Generator
-A system that lets a user type a question in plain English, uses a locally-run Large Language Model (Ollama) to write the correct SQL query, validates it with a private safety layer, runs it read-only on a SQLite database, and returns a table, a chart and a written answer, with no internet, no API keys and no GPU.
+# pytest cache directory #
+
+This directory contains data from the pytest's cache plugin,
+which provides the `--lf` and `--ff` options, as well as the `cache` fixture.
+
+**Do not** commit this to version control.
+
+See [the docs](https://docs.pytest.org/en/stable/how-to/cache.html) for more information.

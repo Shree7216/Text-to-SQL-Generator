@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text-to-SQL Generator | Generative AI Project</title>
+    <!-- Everything is served from this laptop. No CDN, no internet. -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- ======================= TOP BAR ======================= -->
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-logo">SQL</span>
+        <div>
+            <h1>Text-to-SQL Generator</h1>
+            <p class="brand-sub">Ask in English &rarr; get SQL + real data (100% offline)</p>
+        </div>
+    </div>
+
+    <div class="topbar-status">
+        <span id="status-ollama" class="chip chip-warn" title="Local Ollama server">
+            <i class="dot"></i> Ollama
+        </span>
+        <span id="status-db" class="chip chip-warn" title="SQLite database">
+            <i class="dot"></i> Database
+        </span>
+        <span id="status-embed" class="chip" title="Embedding backend used by Schema-RAG">
+            <i class="dot"></i> RAG
+        </span>
+    </div>
+
+    <div class="topbar-actions">
+        <label class="model-picker" title="Choose which installed Ollama model writes the SQL">
+            <span>Model</span>
+            <select id="model-select"></select>
+        </label>
+        <button id="theme-toggle" class="icon-btn" title="Switch light / dark theme">
+            <span id="theme-icon">Dark</span>
+        </button>
+        <button id="sidebar-toggle" class="icon-btn" title="Show / hide the sidebar">☰</button>
+    </div>
+</header>
+
+<!-- ======================= BODY ======================= -->
+<div class="layout">
+
+    <!-- ---------- LEFT SIDEBAR ---------- -->
+    <aside class="sidebar" id="sidebar">
+        <div class="side-tabs">
+            <button class="side-tab active" data-tab="schema">Schema</button>
+            <button class="side-tab" data-tab="history">History</button>
+            <button class="side-tab" data-tab="favorites">Favorites</button>
+            <button class="side-tab" data-tab="about">About</button>
+        </div>
+
+        <div class="side-panel" id="panel-schema">
+            <p class="side-hint">Click a table to see its columns and sample rows.</p>
+            <div id="schema-tree" class="schema-tree"></div>
+        </div>
+
+        <div class="side-panel hidden" id="panel-history">
+            <div class="side-row">
+                <span class="side-hint">Recent questions</span>
+                <button class="mini-btn" id="clear-history">Clear</button>
+            </div>
+            <div id="history-list" class="side-list"></div>
+        </div>
+
+        <div class="side-panel hidden" id="panel-favorites">
+            <p class="side-hint">Starred questions. Re-run them any time.</p>
+            <div id="favorites-list" class="side-list"></div>
+        </div>
+
+        <div class="side-panel hidden" id="panel-about">
+            <p class="side-hint">The GenAI techniques running in this app.</p>
+            <ul class="about-list" id="about-list"></ul>
+        </div>
+    </aside>
+
+    <!-- ---------- MAIN CHAT ---------- -->
+    <main class="chat" id="chat">
+        <div class="chat-scroll" id="chat-scroll">
+            <div class="welcome" id="welcome">
+                <h2>Ask the store anything</h2>
+                <p>Over 50,000 orders, 5,000 customers and 500 products.
+                   The model writes the SQL, this app runs it and explains it.</p>
+                <div class="demo-grid" id="demo-grid"></div>
+            </div>
+            <!-- messages get appended here -->
+        </div>
+
+        <!-- ---------- COMPOSER ---------- -->
+        <div class="composer">
+            <div class="composer-options">
+                <label class="opt"><input type="checkbox" id="opt-rag" checked> Schema-RAG</label>
+                <label class="opt"><input type="checkbox" id="opt-fewshot" checked> Few-shot</label>
+                <label class="opt"><input type="checkbox" id="opt-selfcorr" checked> Self-correction</label>
+                <label class="opt"><input type="checkbox" id="opt-ambiguity" checked> Ambiguity check</label>
+                <label class="opt"><input type="checkbox" id="opt-cache" checked> Cache</label>
+                <label class="opt"><input type="checkbox" id="opt-stream" checked> Live typing</label>
+            </div>
+            <div class="composer-box">
+                <button id="mic-btn" class="icon-btn" title="Ask by voice (browser speech recognition)">Mic</button>
+                <textarea id="question" rows="1"
+                          placeholder="e.g. Which 5 cities generated the most revenue in 2024?"></textarea>
+                <button id="ask-btn" class="primary-btn">
+                    <span id="ask-btn-text">Ask</span>
+                </button>
+            </div>
+            <div class="composer-foot">
+                <span id="composer-hint">Tip: press Enter to ask, Shift+Enter for a new line.</span>
+                <button class="mini-btn" id="new-chat">New conversation</button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Loading overlay used while an answer is being produced -->
+<div class="overlay hidden" id="overlay">
+    <div class="overlay-card">
+        <div class="spinner"></div>
+        <p id="overlay-text">Thinking...</p>
+    </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="{{ url_for('static', filename='chart.min.js') }}"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
